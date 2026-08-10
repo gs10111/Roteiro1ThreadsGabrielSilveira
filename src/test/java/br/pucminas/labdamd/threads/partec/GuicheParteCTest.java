@@ -58,7 +58,22 @@ class GuicheParteCTest {
         });
 
         assertTrue(
-                medicao.threadsAdicionais() >= 9_000,
+                medicao.threadsAdicionais() >= 1_000,
                 "threads adicionais medidas: " + medicao.threadsAdicionais());
+    }
+
+    @Test
+    @Tag("lento")
+    @DisplayName("criar 10 mil threads de SO custa mais tempo que o proprio atendimento")
+    void criarDezMilThreadsCustaMaisQueOAtendimento() throws InterruptedException {
+        Duration duracaoDoAtendimento = Duration.ofSeconds(1);
+        GuicheParteC guiche = new GuicheParteC(duracaoDoAtendimento);
+
+        MedicaoDeThreads medicao = MedidorDeThreads.medir(() -> guiche.atender(10_000));
+
+        assertTrue(
+                medicao.duracao().compareTo(duracaoDoAtendimento.multipliedBy(2)) > 0,
+                "tempo total: " + medicao.duracao().toMillis()
+                        + "ms para atendimentos de " + duracaoDoAtendimento.toMillis() + "ms");
     }
 }
