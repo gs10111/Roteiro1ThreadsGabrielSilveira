@@ -62,10 +62,3 @@ src/main/java/br/pucminas/labdamd/threads/
 ```
 
 Os testes espelham essa estrutura em `src/test/java`. São **71 testes**, todos passando.
-
-## Observação de segurança
-
-`DetectorDeLimiteDeThreads` sobe threads em rampa até receber `OutOfMemoryError`, mas sempre sob
-um teto explícito informado no construtor. Os testes o exercitam com teto de 200 threads. Forçar o
-esgotamento real de threads do sistema (na casa das dezenas de milhares) pode travar a máquina e
-**não** é executado automaticamente.
