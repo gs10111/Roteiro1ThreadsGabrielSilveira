@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Relatório — Roteiro 1: Threads em Java</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+
+  :root {
+    --azul: #1b2a5e;
+    --azul-claro: #2f4390;
+    --ouro: #c9a227;
+    --tinta: #1c1c22;
+    --suave: #5a5f70;
+    --linha: #d8dce8;
+    --fundo: #f4f6fb;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: "Segoe UI", "Calibri", system-ui, sans-serif;
+    color: var(--tinta);
+    font-size: 10.5pt;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  .capa {
+    height: 265mm;
+    background: linear-gradient(150deg, var(--azul) 0%, #101b40 100%);
+    color: #fff;
+    padding: 28mm 20mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    page-break-after: always;
+  }
+
+  .capa .instituicao { font-size: 11pt; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+  .capa .curso { font-size: 12pt; opacity: .75; margin-top: 4mm; }
+  .capa h1 { font-size: 30pt; line-height: 1.15; margin: 0 0 6mm; font-weight: 700; }
+  .capa .regua { width: 34mm; height: 3px; background: var(--ouro); margin-bottom: 8mm; }
+  .capa .subtitulo { font-size: 12.5pt; opacity: .85; }
+  .capa .rodape { font-size: 11pt; line-height: 1.9; }
+  .capa .rodape strong { color: var(--ouro); }
+
+  h2 {
+    color: var(--azul);
+    font-size: 15pt;
+    margin: 9mm 0 3mm;
+    padding-bottom: 2mm;
+    border-bottom: 2px solid var(--ouro);
+    page-break-after: avoid;
+  }
+
+  h3 {
+    color: var(--azul-claro);
+    font-size: 12pt;
+    margin: 6mm 0 2mm;
+    page-break-after: avoid;
+  }
+
+  p { margin: 0 0 3mm; text-align: justify; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 3mm 0 5mm;
+    font-size: 9.5pt;
+    page-break-inside: avoid;
+  }
+
+  th {
+    background: var(--azul);
+    color: #fff;
+    text-align: left;
+    padding: 2mm 2.5mm;
+    font-weight: 600;
+  }
+
+  td { padding: 2mm 2.5mm; border-bottom: 1px solid var(--linha); vertical-align: top; }
+  tbody tr:nth-child(even) { background: var(--fundo); }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  code {
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 9pt;
+    background: var(--fundo);
+    padding: 0 1mm;
+    border-radius: 2px;
+    color: #24347a;
+  }
+
+  pre {
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 8.5pt;
+    background: #12173a;
+    color: #e8ecff;
+    padding: 3mm 4mm;
+    border-radius: 3px;
+    overflow-x: auto;
+    line-height: 1.45;
+    page-break-inside: avoid;
+  }
+
+  pre .destaque { color: var(--ouro); }
+
+  .pergunta {
+    border-left: 3px solid var(--ouro);
+    background: var(--fundo);
+    padding: 3mm 4mm;
+    margin: 3mm 0 4mm;
+    page-break-inside: avoid;
+  }
+
+  .pergunta .rotulo {
+    font-size: 8.5pt;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--suave);
+    font-weight: 600;
+  }
+
+  .pergunta .enunciado { font-weight: 600; color: var(--azul); margin: 1mm 0 2mm; }
+  .pergunta p:last-child { margin-bottom: 0; }
+
+  .destaque-num {
+    display: inline-block;
+    background: var(--azul);
+    color: #fff;
+    font-weight: 700;
+    padding: 0 1.5mm;
+    border-radius: 2px;
+  }
+
+  ul { margin: 0 0 3mm; padding-left: 6mm; }
+  li { margin-bottom: 1.2mm; }
+
+  .checklist { list-style: none; padding-left: 0; }
+  .checklist li { padding-left: 7mm; position: relative; margin-bottom: 2mm; }
+  .checklist li::before {
+    content: "\2713";
+    position: absolute;
+    left: 0;
+    color: #1a7f4b;
+    font-weight: 700;
+  }
+
+  .nota {
+    font-size: 9pt;
+    color: var(--suave);
+    border-top: 1px solid var(--linha);
+    padding-top: 2mm;
+    margin-top: 3mm;
+  }
+
+  .secao { page-break-inside: avoid; }
+  .quebra { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<div class="capa">
+  <div>
+    <div class="instituicao">Pontifícia Universidade Católica de Minas Gerais</div>
+    <div class="curso">Curso de Engenharia de Software</div>
+  </div>
+
+  <div>
+    <div class="regua"></div>
+    <h1>Relatório de Laboratório<br>Threads em Java</h1>
+    <div class="subtitulo">LabDAMD · Unidade 0 · Revisão de SO e Concorrência<br>Roteiro 1 — Partes A a E e exercícios de fixação</div>
+  </div>
+
+  <div class="rodape">
+    <strong>Aluno:</strong> Gabriel Silveira<br>
+    <strong>Repositório:</strong> github.com/gs10111/Roteiro1ThreadsGabrielSilveira<br>
+    <strong>Período:</strong> 2º Semestre de 2026<br>
+    <strong>Professores:</strong> Cleiton Silva Tavares (T1) · Cristiano de Macedo Neto (T2)
+  </div>
+</div>
+
+<h2>1. Ambiente e método de trabalho</h2>
+
+<p>Todo o roteiro foi implementado em Java 21 com <strong>TDD</strong>: para cada parte, os testes foram escritos
+primeiro, executados até falharem (RED) e só então a implementação foi criada até passarem (GREEN). Os números
+apresentados neste relatório não são estimativas — são medições feitas pelas próprias classes do projeto na máquina
+descrita abaixo.</p>
+
+<table>
+  <tbody>
+    <tr><td style="width:38%"><strong>Sistema operacional</strong></td><td>Windows 11 Pro 10.0.26200</td></tr>
+    <tr><td><strong>JDK</strong></td><td>Microsoft Build of OpenJDK 21.0.12 (HotSpot, LTS)</td></tr>
+    <tr><td><strong>Núcleos disponíveis</strong></td><td>16</td></tr>
+    <tr><td><strong>Build e testes</strong></td><td>Maven 3.9.9 · JUnit 5.11.3</td></tr>
+    <tr><td><strong>Suíte de testes</strong></td><td>71 testes, todos passando (inclui os cenários de 10 mil e 100 mil threads)</td></tr>
+    <tr><td><strong>Instrumentação</strong></td><td><code>ThreadMXBean</code> para pico de threads de SO; <code>Thread.isVirtual()</code> e <code>Thread.toString()</code> para identificar virtual threads e suas carriers</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Revisão conceitual: processo × thread</h2>
+
+<p>O sistema operacional cria um <strong>processo</strong> para cada programa em execução — no nosso caso, a JVM. Toda
+thread de plataforma criada pelo programa é mapeada para uma thread nativa do SO. O processo é a unidade de
+<em>alocação de recursos</em>; a thread é a unidade que a CPU de fato <em>escalona</em>.</p>
+
+<table>
+  <thead>
+    <tr><th style="width:20%">Critério</th><th style="width:40%">Processo</th><th style="width:40%">Thread</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Memória</strong></td><td>Espaço de endereçamento próprio e isolado</td><td>Compartilha a memória do processo que a criou</td></tr>
+    <tr><td><strong>Criação</strong></td><td>Cara: nova tabela de páginas, novo PID</td><td>Mais leve, mas ainda envolve o kernel</td></tr>
+    <tr><td><strong>Comunicação</strong></td><td>Exige IPC: pipes, sockets, memória compartilhada</td><td>Direto, por variáveis compartilhadas</td></tr>
+    <tr><td><strong>Isolamento</strong></td><td>A falha de um processo não derruba outro</td><td>Exceção não tratada pode afetar o processo inteiro</td></tr>
+    <tr><td><strong>Escalonamento</strong></td><td>Unidade de alocação de recursos</td><td>Unidade escalonada pela CPU</td></tr>
+  </tbody>
+</table>
+
+<h3>Ciclo de vida de uma thread</h3>
+
+<p><code>NEW</code> (objeto criado, <code>start()</code> ainda não chamado) → <code>RUNNABLE</code> (pronta ou executando,
+quem decide é o escalonador) → <code>TERMINATED</code> (<code>run()</code> retornou ou lançou exceção). Entre
+<code>RUNNABLE</code> e <code>TERMINATED</code> a thread pode passar quantas vezes for preciso por
+<code>BLOCKED</code> (esperando um lock) e por <code>WAITING</code> / <code>TIMED_WAITING</code> (esperando
+<code>sleep()</code>, <code>join()</code> ou uma notificação). Esse trânsito está coberto por testes: em
+<code>AtendimentoThreadTest</code>, a thread termina em estado <code>TERMINATED</code> após o <code>join()</code>, e
+permanece em <code>NEW</code> quando <code>run()</code> é chamado diretamente.</p>
+
+<h2 class="quebra">3. Resultados medidos das cinco partes</h2>
+
+<p>Execução única do programa (<code>java -jar target/roteiro1-threads-1.0.0.jar</code>) com atendimentos de 1 segundo,
+exatamente os parâmetros do roteiro. A coluna <em>pico adicional de threads de SO</em> é a diferença entre o pico de
+threads do processo durante a parte e a contagem imediatamente anterior a ela.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Parte</th><th>Técnica</th>
+      <th class="num">Clientes</th><th class="num">Threads distintas</th>
+      <th class="num">Pico de threads de SO</th><th class="num">Tempo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>A</strong></td><td><code>extends Thread</code></td><td class="num">5</td><td class="num">5</td><td class="num">+5</td><td class="num">1 016 ms</td></tr>
+    <tr><td><strong>B</strong></td><td><code>implements Runnable</code></td><td class="num">5</td><td class="num">5</td><td class="num">+5</td><td class="num">1 007 ms</td></tr>
+    <tr><td><strong>C</strong></td><td>1 thread de SO por cliente</td><td class="num">10 000</td><td class="num">10 000</td><td class="num">+5 825</td><td class="num">3 230 ms</td></tr>
+    <tr><td><strong>D</strong></td><td><code>ExecutorService</code>, pool fixo de 4</td><td class="num">10</td><td class="num">4</td><td class="num">+4</td><td class="num">3 039 ms</td></tr>
+    <tr><td><strong>E</strong></td><td>Virtual Threads</td><td class="num">100 000</td><td class="num">100 000</td><td class="num">+17</td><td class="num">4 581 ms</td></tr>
+  </tbody>
+</table>
+
+<p>O contraste entre C e E é o resumo do roteiro inteiro: a Parte E atendeu <strong>10 vezes mais clientes</strong> que a
+Parte C usando <strong>343 vezes menos</strong> threads de sistema operacional (+17 contra +5 825), sustentadas por apenas
+16 carrier threads — uma por núcleo.</p>
+
+<h2>4. Parte A — <code>extends Thread</code></h2>
+
+<p>A classe <code>AtendimentoThread</code> herda de <code>Thread</code> e sobrescreve <code>run()</code>. O guichê cria
+uma thread por cliente, nomeia cada uma com <code>setName("Atendente-" + id)</code>, chama <code>start()</code> e depois
+<code>join()</code> em todas.</p>
+
+<div class="pergunta">
+  <div class="rotulo">Pergunta do roteiro</div>
+  <div class="enunciado">O tempo total ficou perto de 1 s ou de 5 s com 5 atendimentos? Por quê?</div>
+  <p><strong>Perto de 1 s — medimos 1 016 ms.</strong> As cinco threads são iniciadas em sequência, mas quase
+  instantaneamente, e a partir daí executam <em>concorrentemente</em>: os cinco <code>sleep(1000)</code> correm ao mesmo
+  tempo, sobrepostos. O <code>join()</code> não soma os tempos, ele apenas bloqueia a <code>main</code> até que a última
+  thread termine — e como todas começaram juntas, todas terminam por volta do mesmo instante. Os 16 ms de diferença são
+  o custo de criar e escalonar as threads. Seria perto de 5 s apenas se os atendimentos fossem sequenciais, que é
+  exatamente o que acontece se chamarmos <code>run()</code> no lugar de <code>start()</code>.</p>
+</div>
+
+<h3><code>start()</code> × <code>run()</code></h3>
+
+<p>Esta distinção está fixada em dois testes que comparam o identificador da thread que registrou o atendimento:</p>
+
+<pre><span class="destaque">// start() -> outra thread de SO executa</span>
+atendimento.start();
+atendimento.join();
+assertEquals(Thread.State.TERMINATED, atendimento.getState());
+assertNotEquals(Thread.currentThread().threadId(), registro.atendimentos().get(0).idThread());
+
+<span class="destaque">// run() -> nenhuma thread e criada, executa na thread chamadora</span>
+atendimento.run();
+assertEquals(Thread.State.NEW, atendimento.getState());
+assertEquals(Thread.currentThread().threadId(), registro.atendimentos().get(0).idThread());</pre>
+
+<h3>A limitação da herança única</h3>
+
+<p>Como <code>AtendimentoThread</code> já gastou sua única herança em <code>Thread</code>, ela não pode herdar de mais
+nada. Se o modelo do sistema exigisse que o atendimento fosse também um <code>Funcionario</code>, esta abordagem
+simplesmente não compilaria — e é essa a motivação da Parte B.</p>
+
+<h2>5. Parte B — <code>implements Runnable</code></h2>
+
+<p><code>AtendimentoRunnable</code> separa a tarefa (o que executar) de quem executa (a <code>Thread</code>). Para tornar
+o argumento verificável e não apenas retórico, a classe do projeto <strong>de fato herda</strong> de outra classe:</p>
+
+<pre>public class AtendimentoRunnable <span class="destaque">extends Funcionario implements Runnable</span> {
+    public void run() {
+        registro.registrar(idCliente);
+        Espera.de(duracaoAtendimento);
+    }
+}</pre>
+
+<div class="pergunta">
+  <div class="rotulo">Pergunta do roteiro</div>
+  <div class="enunciado">Qual das duas classes (Parte A ou B) você poderia fazer herdar de outra classe hoje?</div>
+  <p><strong>Somente a da Parte B.</strong> Java permite herança simples de classes, mas implementação múltipla de
+  interfaces. A classe da Parte A já consumiu sua herança em <code>Thread</code>; a da Parte B tem a herança livre e
+  usa <code>Runnable</code> apenas como contrato. O teste <code>herdaDeFuncionarioEImplementaRunnable</code> comprova
+  isso: a mesma instância satisfaz <code>assertInstanceOf(Runnable.class, tarefa)</code> e
+  <code>assertInstanceOf(Funcionario.class, tarefa)</code>.</p>
+  <p>Há um segundo ganho: como a tarefa é independente da thread, o <em>mesmo</em> objeto <code>Runnable</code> pode ser
+  entregue a várias threads. O teste <code>mesmaTarefaReutilizadaPorVariasThreads</code> passa uma única tarefa para três
+  threads e observa três execuções em três threads distintas — reuso impossível no modelo da Parte A.</p>
+</div>
+
+<h2 class="quebra">6. Parte C — o limite do sistema operacional</h2>
+
+<p>Aqui o modelo clássico é levado ao extremo: 10 mil clientes, 10 mil threads de plataforma. O resultado medido revela
+algo que o número bruto de threads esconde.</p>
+
+<table>
+  <tbody>
+    <tr><td style="width:52%">Clientes atendidos / threads distintas</td><td class="num"><span class="destaque-num">10 000 / 10 000</span></td></tr>
+    <tr><td>Pico adicional de threads de SO <em>vivas ao mesmo tempo</em></td><td class="num"><span class="destaque-num">+5 825</span></td></tr>
+    <tr><td>Tempo total para atendimentos de 1 000 ms</td><td class="num"><span class="destaque-num">3 230 ms</span></td></tr>
+  </tbody>
+</table>
+
+<p>As 10 mil threads foram criadas e concluídas, mas o pico de threads <em>simultâneas</em> ficou em 5 825, pouco mais da
+metade. A explicação é o custo de criação: iniciar 10 mil threads nativas levou mais tempo do que o próprio atendimento
+de 1 segundo, então milhares de threads já haviam terminado antes que a última fosse criada. O tempo total de 3 230 ms
+para uma tarefa de 1 000 ms mostra que <strong>2,2 segundos foram puro overhead de gerência de threads</strong>, não
+trabalho útil. Esse comportamento está fixado no teste
+<code>criarDezMilThreadsCustaMaisQueOAtendimento</code>.</p>
+
+<div class="pergunta">
+  <div class="rotulo">Pergunta do roteiro</div>
+  <div class="enunciado">Por que criar uma thread de SO é mais caro do que criar um objeto comum em Java?</div>
+  <p>Um objeto comum nasce dentro da JVM: o alocador avança um ponteiro na TLAB do heap, inicializa os campos e pronto —
+  a ordem de grandeza é de nanossegundos, sem sair do processo. Criar uma thread de plataforma é outra categoria de
+  operação, porque envolve o <strong>kernel</strong>:</p>
+  <ul>
+    <li>é uma chamada de sistema, com troca de modo usuário → modo kernel;</li>
+    <li>o kernel aloca uma estrutura de controle própria (TCB) e um identificador de escalonamento;</li>
+    <li>reserva-se uma pilha dedicada, tipicamente de 512 KB a 1 MB de espaço de endereçamento por thread;</li>
+    <li>a thread entra nas filas do escalonador, passando a disputar CPU e a custar trocas de contexto;</li>
+    <li>o custo não é só de criação: cada thread viva consome memória do kernel enquanto existir.</li>
+  </ul>
+  <p>Objeto é contabilidade interna da JVM; thread de SO é um recurso do sistema operacional, finito e caro.</p>
+</div>
+
+<div class="pergunta">
+  <div class="rotulo">Pergunta do roteiro</div>
+  <div class="enunciado">O que esse limite sugere sobre usar 1 thread por requisição em um servidor web?</div>
+  <p>Que o modelo não escala. Se cada requisição simultânea consome uma thread de SO, a capacidade máxima do servidor
+  passa a ser definida pela memória disponível para pilhas, e não pela capacidade de processar as requisições. Em muitas
+  configurações, acima de aproximadamente 50 mil threads a JVM lança
+  <code>OutOfMemoryError: unable to create new native thread</code>.</p>
+  <p>Pior: bem antes desse teto, o custo já domina o tempo de resposta — foi o que medimos, com 2,2 s de overhead em uma
+  carga de 1 s. E o desperdício é particularmente perverso em um servidor web, porque a maior parte dessas threads não
+  está calculando nada: está <em>bloqueada</em> esperando banco de dados, arquivo ou rede, segurando um recurso caro do
+  kernel para não fazer trabalho nenhum. Daí as duas saídas do roteiro: limitar o número de threads reais (Parte D) ou
+  tornar a thread barata o bastante para que uma por requisição deixe de ser um problema (Parte E).</p>
+  <p class="nota">Observação de segurança: o projeto inclui a classe <code>DetectorDeLimiteDeThreads</code>, que sobe
+  threads em rampa até receber <code>OutOfMemoryError</code>, mas ela sempre opera sob um teto explícito informado no
+  construtor. Os testes a exercitam com teto de 200 threads; forçar o esgotamento real do sistema não é executado
+  automaticamente, para não travar a máquina do laboratório.</p>
+</div>
+
+<h2>7. Parte D — <code>ExecutorService</code> com pool fixo</h2>
+
+<p>Em vez de criar uma thread por tarefa, o programa <em>submete</em> tarefas a um pool que reaproveita um número fixo
+de threads reais. Quem decide quando e onde executar é o pool.</p>
+
+<div class="pergunta">
+  <div class="rotulo">Pergunta do roteiro</div>
+  <div class="enunciado">Com 4 threads atendendo 10 clientes, o tempo total ficou perto de 1 s, 2 s ou 3 s?</div>
+  <p><strong>Perto de 3 s — medimos 3 039 ms.</strong> Com apenas 4 threads disponíveis, os 10 atendimentos de 1 s são
+  processados em ondas: 4 clientes na primeira rodada, 4 na segunda e os 2 restantes na terceira. São
+  <code>ceil(10 / 4) = 3</code> rodadas de 1 segundo. Na última rodada duas threads ficam ociosas, mas o tempo total é
+  ditado pela rodada mais longa. O teste <code>dezClientesEmQuatroThreadsLevamTresRodadas</code> fixa esse limite
+  inferior de três rodadas.</p>
+  <p>A contrapartida do pool aparece na outra métrica: o pico de threads de SO ficou em <strong>+4</strong>, e os nomes
+  registrados (<code>pool-1-thread-1</code> … <code>pool-1-thread-4</code>) se repetem entre as tarefas, provando o
+  reaproveitamento. Troca-se latência por controle de recursos.</p>
+</div>
+
+<p>O <code>shutdown()</code> é obrigatório: as threads de um pool fixo não são daemon e continuam vivas esperando novas
+tarefas, de modo que sem ele o programa nunca termina. O teste <code>encerraOPoolAoFinal</code> verifica que o pool
+chega a <code>isTerminated()</code> após <code>shutdown()</code> e <code>awaitTermination()</code>.</p>
+
+<h2 class="quebra">8. Parte E — Virtual Threads (Java 21+)</h2>
+
+<p>Com <code>Executors.newVirtualThreadPerTaskExecutor()</code>, cada cliente ganha sua própria thread — 100 mil delas —
+sem que o sistema operacional precise saber disso.</p>
+
+<table>
+  <tbody>
+    <tr><td style="width:52%">Clientes atendidos, cada um em sua própria virtual thread</td><td class="num"><span class="destaque-num">100 000</span></td></tr>
+    <tr><td>Pico adicional de threads de <em>sistema operacional</em></td><td class="num"><span class="destaque-num">+17</span></td></tr>
+    <tr><td>Carrier threads utilizadas (uma por núcleo)</td><td class="num"><span class="destaque-num">16</span></td></tr>
+    <tr><td>Tempo total, sem <code>OutOfMemoryError</code></td><td class="num"><span class="destaque-num">4 581 ms</span></td></tr>
+  </tbody>
+</table>
+
+<div class="pergunta">
+  <div class="rotulo">Pergunta do roteiro</div>
+  <div class="enunciado">Uma Virtual Thread é uma thread de Sistema Operacional? Se não, o que ela é?</div>
+  <p><strong>Não é.</strong> Uma Virtual Thread é um objeto Java comum, gerenciado inteiramente pela JVM, cuja pilha de
+  execução vive no <em>heap</em> e cresce sob demanda — daí custar alguns KB em vez do megabyte reservado por uma thread
+  nativa. O sistema operacional não a enxerga nem a escalona.</p>
+  <p>Quem executa o código de fato é um pequeno conjunto de threads de plataforma chamadas <strong>carrier
+  threads</strong>, mantidas em um <code>ForkJoinPool</code> dimensionado pelo número de núcleos. Quando a virtual thread
+  encontra uma operação bloqueante — o <code>Thread.sleep()</code> do nosso guichê, ou uma leitura de rede no mundo real
+  — ela <em>desmonta</em> (unmount) da carrier, sua continuação é guardada no heap e a carrier fica livre para executar
+  outra virtual thread. Terminada a espera, a virtual thread é <em>remontada</em>, possivelmente em outra carrier.</p>
+  <p>A execução comprova o modelo em números: 100 mil virtual threads, 16 carriers e apenas 17 threads de SO adicionais
+  no processo. É o mesmo experimento que, no modelo clássico, precisaria de 100 mil threads nativas — dobro do ponto em
+  que a Parte C começa a quebrar.</p>
+  <p>A evidência direta vem do próprio <code>Thread.currentThread()</code>, cuja representação textual identifica os dois
+  lados da relação:</p>
+</div>
+
+<pre>VirtualThread[#110088]/runnable<span class="destaque">@ForkJoinPool-1-worker-6</span>
+VirtualThread[#110089]/runnable<span class="destaque">@ForkJoinPool-1-worker-8</span>
+VirtualThread[#110090]/runnable<span class="destaque">@ForkJoinPool-1-worker-7</span></pre>
+
+<p>À esquerda do <code>@</code> está a virtual thread; à direita, a carrier de plataforma que a executava naquele
+instante.</p>
+
+<h2>9. Quadro comparativo</h2>
+
+<table>
+  <thead>
+    <tr><th>Abordagem</th><th>Desde</th><th>Custo por tarefa</th><th>Limite prático</th><th>Quando usar</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>extends Thread</code></td><td>Java 1.0</td>
+      <td>1 thread de SO (512 KB–1 MB)</td><td>Milhares</td>
+      <td>Praticamente nunca: prende a herança e não escala</td>
+    </tr>
+    <tr>
+      <td><code>implements Runnable</code></td><td>Java 1.0</td>
+      <td>1 thread de SO por thread criada</td><td>Milhares</td>
+      <td>Quando se quer separar tarefa de execução; base das APIs seguintes</td>
+    </tr>
+    <tr>
+      <td><code>ExecutorService</code></td><td>Java 5</td>
+      <td>Threads reutilizadas, número fixo</td><td>Controlado por configuração</td>
+      <td>Carga CPU-bound e controle explícito de paralelismo</td>
+    </tr>
+    <tr>
+      <td>Virtual Threads</td><td>Java 21</td>
+      <td>Alguns KB de heap</td><td>Milhões</td>
+      <td>Carga I/O-bound com alta concorrência; norma atual</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 class="quebra">10. Exercícios de fixação</h2>
+
+<h3>Exercício 1 — trocar o pool fixo por <code>newCachedThreadPool()</code>: o comportamento muda?</h3>
+
+<p><strong>Muda, e de forma bem visível.</strong> A comparação abaixo foi produzida pela classe
+<code>ComparadorDePools</code>, que roda as duas configurações com 10 clientes e atendimentos de 500 ms:</p>
+
+<table>
+  <thead>
+    <tr><th>Configuração</th><th class="num">Clientes</th><th class="num">Threads de SO</th><th class="num">Tempo total</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>newFixedThreadPool(4)</code></td><td class="num">10</td><td class="num">4</td><td class="num">1 519 ms</td></tr>
+    <tr><td><code>newCachedThreadPool()</code></td><td class="num">10</td><td class="num">10</td><td class="num">507 ms</td></tr>
+  </tbody>
+</table>
+
+<p>O pool fixo limita o paralelismo a 4 e precisa de 3 rodadas. O pool elástico usa uma
+<code>SynchronousQueue</code>: se nenhuma thread está ociosa no momento da submissão, ele simplesmente cria mais uma.
+Como os 10 atendimentos bloqueiam ao mesmo tempo, nascem 10 threads e tudo termina em uma única rodada — três vezes mais
+rápido.</p>
+
+<p>A conclusão importante é que a velocidade tem preço: o pool elástico é rápido porque <em>não tem teto</em>. Sob 10 mil
+requisições simultâneas ele reproduziria exatamente o problema da Parte C, criando 10 mil threads de SO. Ele descarta
+threads ociosas por mais de 60 segundos, o que é ótimo para picos curtos e irregulares, e perigoso para carga alta e
+sustentada. O pool fixo troca latência por previsibilidade de consumo.</p>
+
+<h3>Exercício 2 — imprimir <code>Thread.currentThread()</code> na Parte E: é uma <code>VirtualThread</code>?</h3>
+
+<p><strong>Sim.</strong> A saída real da Parte E é <code>VirtualThread[#110088]/runnable@ForkJoinPool-1-worker-6</code>:
+o tipo é <code>VirtualThread</code>, e não <code>Thread</code>. Três detalhes valem registro:</p>
+
+<ul>
+  <li><code>Thread.currentThread().isVirtual()</code> retorna <code>true</code> para os 100 mil atendimentos — verificado
+  no teste <code>todoAtendimentoRodaEmVirtualThread</code>;</li>
+  <li>o <strong>nome</strong> de uma virtual thread é vazio por padrão. A identificação útil passa a ser o
+  <code>#id</code> mostrado no <code>toString()</code>, não mais o nome, como era com <code>setName()</code> na Parte A;</li>
+  <li>o trecho após o <code>@</code> é a carrier thread do <code>ForkJoinPool</code> — a thread de SO que estava
+  executando aquela virtual thread naquele instante. Ela pode mudar entre um bloqueio e outro.</li>
+</ul>
+
+<p>Para comparação, a mesma inspeção na Parte D devolve <code>Thread[#22,pool-1-thread-2,5,main]</code>: thread de
+plataforma, com nome, sem carrier.</p>
+
+<h3>Exercício 3 — processo × thread com a analogia do guichê de atendimento</h3>
+
+<p>Uma <strong>agência bancária</strong> é o processo. Ela tem seu prédio, sua mobília, seu cofre e seu sistema — recursos
+próprios, que nenhuma outra agência acessa diretamente. Cada <strong>atendente no guichê</strong> é uma thread: trabalha
+dentro daquela agência, usando a estrutura dela.</p>
+
+<table>
+  <thead><tr><th style="width:42%">Na agência</th><th>No sistema operacional</th></tr></thead>
+  <tbody>
+    <tr><td>A agência (prédio, mobília, cofre)</td><td>O processo: memória e recursos próprios e isolados</td></tr>
+    <tr><td>Cada atendente no guichê</td><td>Uma thread executando dentro do processo</td></tr>
+    <tr><td>O cadastro de clientes, que todos consultam</td><td>Memória compartilhada entre as threads do processo</td></tr>
+    <tr><td>Dois atendentes alterando a mesma ficha ao mesmo tempo</td><td><em>Race condition</em>: exige sincronização (lock, <code>synchronized</code>)</td></tr>
+    <tr><td>Contratar mais um atendente e montar seu guichê</td><td>Criar uma thread: custa recursos do kernel</td></tr>
+    <tr><td>Telefonar para outra agência para pedir um dado</td><td>IPC entre processos: pipes, sockets</td></tr>
+    <tr><td>Um atendente passa mal e a agência é evacuada</td><td>Exceção não tratada pode derrubar o processo inteiro</td></tr>
+    <tr><td>O gerente decide quem atende o próximo da fila</td><td>O escalonador do SO decide qual thread ocupa a CPU</td></tr>
+  </tbody>
+</table>
+
+<p>A analogia também explica as partes práticas do roteiro. A Parte C equivale a <em>contratar um atendente novo para
+cada cliente que entra</em> e demiti-lo em seguida: a agência não tem espaço para 10 mil guichês, e o tempo gasto
+montando guichê supera o tempo de atendimento. A Parte D é a agência real: 4 guichês fixos e uma fila; ninguém fica sem
+atendimento, mas quem chega por último espera três rodadas. A Parte E é o atendente que, ao perceber que o cliente foi
+buscar um documento, atende outro cliente enquanto isso — o guichê (a carrier thread) nunca fica parado, e por isso 16
+guichês dão conta de 100 mil clientes.</p>
+
+<h3>Exercício 4 — abordagem ideal para um servidor com milhares de conexões</h3>
+
+<p><strong>Virtual Threads</strong>, para o caso típico de um servidor web, cuja carga é I/O-bound. A recomendação está
+implementada na classe <code>RecomendadorDeAbordagem</code> e coberta por testes:</p>
+
+<table>
+  <thead><tr><th style="width:34%">Cenário</th><th style="width:22%">Recomendação</th><th>Justificativa</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>Milhares de conexões, I/O-bound</td>
+      <td><strong>Virtual Threads</strong></td>
+      <td>No modelo clássico seriam milhares de threads de SO, esbarrando no limite da Parte C. A virtual thread desmonta
+      da carrier durante a espera de I/O e o custo por conexão cai para alguns KB de heap. Mantém o código bloqueante,
+      simples e depurável, sem a inversão de controle da programação assíncrona.</td>
+    </tr>
+    <tr>
+      <td>Poucas conexões (dezenas), I/O-bound</td>
+      <td>Pool fixo</td>
+      <td>Cabe com folga em threads de plataforma; o pool já limita o consumo de memória e evita o custo de criar uma
+      thread por requisição.</td>
+    </tr>
+    <tr>
+      <td>Carga CPU-bound</td>
+      <td>Pool fixo (≈ nº de núcleos)</td>
+      <td>O paralelismo real é limitado pelos 16 núcleos da máquina. Uma virtual thread presa em cálculo <em>não</em>
+      libera a carrier thread, então não há nada a ganhar — e passa a haver contenção a perder.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Uma thread de SO por conexão nunca é a resposta, em nenhum dos cenários — é precisamente o erro que a Parte C
+demonstra. O teste <code>nuncaRecomendaUmaThreadDeSoPorCliente</code> garante essa propriedade para 1, 100, 1 000 e
+50 000 conexões, em ambos os perfis de carga.</p>
+
+<p class="nota">Ressalva honesta: virtual threads não são uma bala de prata. Blocos <code>synchronized</code> longos podem
+prender (<em>pin</em>) a virtual thread à carrier, anulando o ganho — nesses trechos, prefira
+<code>ReentrantLock</code>. E como cada conexão passa a ser barata, o gargalo se desloca para os recursos que continuam
+caros, como o pool de conexões do banco de dados, que precisa continuar sendo limitado explicitamente.</p>
+
+<h2 class="quebra">11. Checklist de entrega</h2>
+
+<ul class="checklist">
+  <li><strong>As 5 partes (A a E) compilam e executam sem erro.</strong> <code>mvn package</code> conclui com sucesso e
+  <code>java -jar target/roteiro1-threads-1.0.0.jar</code> executa as cinco partes com os parâmetros do roteiro
+  (10 mil threads na Parte C, 100 mil virtual threads na Parte E), produzindo as medições deste relatório.</li>
+  <li><strong>As perguntas de cada parte estão respondidas no relatório.</strong> Seções 4 a 8, cada resposta apoiada em
+  número medido e no teste que a fixa; exercícios de fixação na seção 10.</li>
+  <li><strong>Consigo explicar processo × thread sem consultar o roteiro.</strong> Seção 2 (conceitos e critérios) e
+  exercício 3 (analogia do guichê aplicada às cinco partes).</li>
+  <li><strong>Suíte de testes verde.</strong> 71 testes JUnit 5, incluindo os cenários pesados de 10 mil e 100 mil
+  threads, escritos antes da implementação conforme o ciclo RED → GREEN do TDD.</li>
+</ul>
+
+<h2>12. Como reproduzir</h2>
+
+<pre><span class="destaque">// testes rapidos (exclui os cenarios de 10 mil e 100 mil threads)</span>
+mvn test
+
+<span class="destaque">// suite completa, incluindo os testes marcados como lentos</span>
+mvn test -DtestesExcluidos=
+
+<span class="destaque">// demonstracao com os parametros do roteiro (1s por atendimento)</span>
+mvn package -DskipTests
+java -jar target/roteiro1-threads-1.0.0.jar
+
+<span class="destaque">// demonstracao rapida, para conferir a saida sem esperar</span>
+java -jar target/roteiro1-threads-1.0.0.jar rapido</pre>
+
+<p class="nota">Os números deste relatório variam conforme a máquina, o número de núcleos e a carga do sistema no momento
+da execução. As conclusões — paralelismo nas Partes A e B, três rodadas na Parte D, custo de criação dominante na
+Parte C e escala das virtual threads na Parte E — se mantêm.</p>
+
+</body>
+</html>
